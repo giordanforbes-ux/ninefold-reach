@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="The Ninefold Reach: an endless, zoomable sci-fi universe generated from a seed." />
+    <script>
+/* Sandboxed frames (some hosts) block browser storage: fall back to a copy kept in memory, so the game still starts. */
+(function () {
+  ['localStorage', 'sessionStorage'].forEach(function (k) {
+    try { var s = window[k]; s.setItem('__t', '1'); s.removeItem('__t'); return; } catch (e) {}
+    var m = {};
+    var mem = { getItem: function (a) { return Object.prototype.hasOwnProperty.call(m, a) ? m[a] : null; }, setItem: function (a, v) { m[a] = String(v); }, removeItem: function (a) { delete m[a]; }, clear: function () { m = {}; }, key: function (i) { return Object.keys(m)[i] || null; }, get length() { return Object.keys(m).length; } };
+    try { Object.defineProperty(window, k, { value: mem, configurable: true }); } catch (e) {}
+  });
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" />
+    <title>The Ninefold Reach</title>
+    <meta name="robots" content="noindex" />
+    <script type="module" crossorigin src="./assets/index-DwTSwSJh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-1mIkAx_l.css">
+  </head>
+  <body>
+    <canvas id="view" aria-label="The Ninefold Reach. Zoom with the wheel, pinch, or the slider on the right."></canvas>
+
+    <aside id="alert" class="hidden card" role="alert"><strong id="alert-title">News about something you follow</strong><p id="alert-text"></p><div class="row"><button id="alert-go" class="btn primary">Show me</button><button id="alert-x" class="btn">Dismiss</button></div></aside>
+
+    <aside id="skipreport" class="hidden card"><h3>While you were away</h3><div id="skipreport-body"></div><div class="row"><button id="skipreport-x" class="btn primary">Close</button></div></aside>
+
+    <div id="skipprog" class="hidden card" role="status"></div>
+
+    <div id="narrator" class="hidden" role="status" aria-live="polite"></div>
+
+    <section id="tour" class="hidden card" aria-label="First steps"></section>
+
+    <aside id="pip" class="hidden" aria-label="Second view">
+      <div class="pip-head"><span id="pip-title"></span><button id="pip-close" class="close" aria-label="Close">×</button></div>
+      <canvas id="pip-canvas" width="320" height="200"></canvas>
+    </aside>
+
+    <div id="godbar" class="hidden" role="toolbar" aria-label="God tools">
+      <button class="btn" data-tool="inspect" aria-pressed="true" title="Normal clicking">Look</button>
+      <button class="btn" data-tool="fire">Fire</button>
+      <button class="btn" data-tool="storm">Storm</button>
+      <button class="btn" data-tool="flood">Flood</button>
+      <button class="btn" data-tool="bless">Bless</button>
+      <button class="btn" data-tool="smite">Smite</button>
+      <button class="btn" data-tool="plague">Plague</button>
+      <button class="btn" data-tool="found">New people</button>
+      <button class="btn" data-tool="evolve">Evolve</button>
+      <button class="btn" data-tool="empty">Empty</button>
+      <button class="btn" data-tool="give">Give to…</button>
+      <select id="god-civ" class="hidden" aria-label="Give to"></select>
+      <span id="god-hint">Click a world to zoom in as usual.</span>
+    </div>
+
+    <div id="viewpad" class="hidden" role="group" aria-label="Turn the view">
+      <button class="btn" id="vp-orbit" aria-pressed="false" title="When on, dragging turns the view all the way round (360°)">360° orbit</button>
+      <button class="btn" id="vp-left" title="Turn left (Q)">⟲</button>
+      <button class="btn" id="vp-right" title="Turn right (E)">⟳</button>
+      <button class="btn" id="vp-top" title="Look straight down">Top</button>
+      <button class="btn" id="vp-side" title="Look from the side">Side</button>
+      <button class="btn" id="vp-under" title="Look from underneath">Under</button>
+      <button class="btn" id="vp-spin" aria-pressed="false" title="Keep turning slowly all the way round">Spin</button>
+      <button class="btn" id="vp-reset" title="Back to the usual view">Reset</button>
+    </div>
+    <canvas id="fleet" aria-hidden="true"></canvas>
+    <canvas id="crowd" aria-hidden="true"></canvas>
+    <canvas id="explore" aria-hidden="true"></canvas>
+    <canvas id="traffic" aria-hidden="true"></canvas>
+    <div id="persontag" class="hidden" role="status"></div>
+    <aside id="personcard" class="hidden card" aria-live="polite"></aside>
+
+    <header id="top">
+      <div class="left">
+        <span class="emblem" id="emblem" role="button" tabindex="0" aria-label="Open the command center" title="Your people (click); the command center is C"></span>
+        <div class="brand">The Ninefold Reach</div>
+        <span id="aiPlaytestBadge" class="ai-playtest-badge hidden" aria-label="AI playtest mode">AI PLAYTEST · AUTONOMOUS CIVILIZATIONS</span>
+        <div class="year" id="year"></div>
+        <span class="capchip" id="capchip">Capital <b id="caplevel">1</b></span>
+        <span class="livepill" id="livepill"><i></i>Live</span><span class="season" id="season" aria-live="polite"></span><span class="livepace" id="livepace"></span>
+      </div>
+
+      <div class="centre">
+      <div class="transport" role="group" aria-label="Time">
+        <button id="playpause" class="btn" aria-label="Pause" title="Pause or play">
+          <span class="ico" aria-hidden="true">❚❚</span>
+        </button>
+        <div class="speeds" role="group" aria-label="Speed">
+          <button class="btn speed" data-rate="1" aria-pressed="true" title="5 years pass every real-world hour">1×</button>
+          <button class="btn speed" data-rate="10" aria-pressed="false" title="50 years pass every real-world hour">10×</button>
+          <button class="btn speed" data-rate="100" aria-pressed="false" title="500 years pass every real-world hour">100×</button>
+        </div>
+        <div class="skipwrap">
+          <button id="skip" class="btn" aria-haspopup="menu" aria-expanded="false" title="Skip ahead">Skip ▾</button>
+          <div id="skipmenu" class="menu hidden" role="menu">
+            <button role="menuitem" data-years="10">10 years</button>
+            <button role="menuitem" data-years="100">100 years</button>
+            <button role="menuitem" data-years="1000">1,000 years</button>
+            <button role="menuitem" data-years="10000">10,000 years</button>
+            <button role="menuitem" data-years="100000">100,000 years</button>
+            <button role="menuitem" data-years="1000000">1,000,000 years</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="alertchip" class="alertchip" aria-live="polite"></button>
+        <div class="resources" id="resources" aria-label="Your resources">
+          <span class="res-colonies" title="Worlds your people hold">Colonies <b id="res-colonies">0</b></span>
+          <span class="res-ships" title="Ships in your fleet">Ships <b id="res-ships">0</b></span>
+          <span class="res-matter" title="Matter pays for missions and upgrades">Matter <b id="res-matter">0</b></span>
+          <span class="res-influence" title="Influence pays for reversing a decision">Influence <b id="res-influence">0</b></span>
+          <span class="res-unity" title="Unity: how settled and loyal your people are">Unity <b id="res-unity">0</b></span>
+          <span class="kbar" title="Your people's place on the Kardashev scale">K <span class="kbar-track"><i id="kbar-fill"></i></span> <b id="kbar-val">0.00</b></span>
+        </div>
+      </div>
+
+      <div class="right">
+        <button id="deckBtn" class="btn deck-entry" title="Open your Command Deck: priorities, missions, ships, research and score">▦ Command Deck</button>
+        <button id="warBtn" class="btn war-entry" title="Open the live War Room: fronts, fleets, orders and battle replay">⚔ War Room</button>
+        <button id="rankBtn" data-goto="observatory" class="btn rank-entry" title="See who is winning and why">◆ Standings</button>
+        <button id="gear" class="btn icon" aria-label="Menu" aria-haspopup="menu" aria-expanded="false" title="Menu">⚙</button>
+        <div id="gearmenu" class="menu gearmenu hidden" role="menu">
+          <input id="search" type="search" placeholder="Search worlds, peoples, places" aria-label="Search" autocomplete="off" />
+          <button id="watchBtn" class="btn mode" aria-pressed="false" title="Watch: the camera follows the action; history unfolds for you">Watch</button>
+          <button id="makeBtn" class="btn" aria-haspopup="dialog" title="Make a people, or an animal, on a world">Make a people or animal</button>
+          <button id="playBtn" class="btn mode primary" aria-haspopup="dialog" aria-pressed="false" title="Play: rule one people from the Command center">Play</button>
+          <div class="morewrap">
+            <button id="moreBtn" class="btn" aria-haspopup="menu" aria-expanded="false" title="More ways to watch and play">More ▾</button>
+          <div id="moremenu" class="menu more hidden" role="menu">
+            <button id="walkBtn" class="btn" title="Walk on the world in view, in first person">Walk on this world</button>
+            <button id="controlsBtn" class="btn" aria-haspopup="dialog" title="Save, load, undo, rewind and export">Save, undo and controls</button>
+            <button id="godBtn" class="btn" aria-pressed="false" title="God tools: click worlds to bless, strike, found, empty">God tools</button>
+            <button id="soundBtn" class="btn" aria-label="Sound" title="Sound on or off" aria-pressed="false">🔇</button>
+          </div>
+          </div>
+          <button id="bell" class="btn" aria-label="Inbox" aria-haspopup="dialog" title="Decisions waiting for the Concord">
+            Inbox <span id="badge" class="badge hidden">0</span>
+          </button>
+          <button id="capitalBtn" class="btn" title="The capital, drawn in 3D (H)">Capital</button>
+          <button id="clusterBtn" class="btn" title="See all three systems at once; wars between stars show as red lines">Map of the three systems</button>
+
+          <button id="helpBtn" class="btn" aria-label="How to play" title="How to play">How to play</button>
+          <button id="settingsBtn" class="btn" aria-haspopup="dialog" title="Settings">Settings</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="zoom" aria-label="Zoom">
+      <span id="level">Galaxy</span>
+      <button id="recenter" class="btn icon" title="Put the view back in the middle (Home or C)" aria-label="Recenter">⌖</button>
+      <div class="track">
+        <input id="zoomSlider" type="range" min="0" max="200" step="0.1" value="0" aria-label="Zoom level" />
+      </div>
+    </div>
+
+    <div id="caption" class="card hidden" role="status" aria-live="polite"></div>
+    <div id="nextcard" role="status" aria-label="Next step"></div>
+    <nav id="edge-actions" aria-label="What you can do"></nav>
+    <div id="tray" role="group" aria-label="Choices waiting for you"></div>
+    <section id="peoplecard" class="hidden" role="dialog" aria-modal="false" aria-label="Your people">
+      <div class="pc-banner" aria-hidden="true"><span></span></div>
+      <div class="pc-main">
+        <header class="pc-head"><div><b id="pc-name"></b><small id="pc-self" class="muted"></small></div><span id="pc-era" class="muted"></span><button id="pc-close" class="close" aria-label="Close">×</button></header>
+        <dl id="pc-rows" class="pc-rows"></dl>
+      </div>
+    </section>
+    <section id="capview" class="hidden" role="dialog" aria-modal="false" aria-label="Capital">
+      <header class="cc-head"><b>Capital</b><span id="capview-meta"></span><button id="capview-close" class="close" aria-label="Close">×</button></header>
+      <div class="capview-body">
+        <svg id="capsvg" viewBox="0 0 640 380" role="img" aria-label="The capital's buildings"></svg>
+        <div id="capdetail" class="cc-card"></div>
+      </div>
+    </section>
+    <section id="cc" class="hidden" role="dialog" aria-modal="false" aria-label="Command center">
+      <header class="cc-head"><b>Command center</b><span id="cc-meta"></span><button id="cc-close" class="close" aria-label="Close">×</button></header>
+      <div class="cc-cols">
+        <div id="cc-gov" class="cc-col" aria-label="Governors"></div>
+        <div id="cc-call" class="cc-col" aria-label="Big calls"></div>
+        <div id="cc-del" class="cc-col" aria-label="Delegation"></div>
+      </div>
+      <div id="cc-ledger" class="cc-ledger" aria-label="Governors' ledger"></div>
+    </section>
+    <aside id="card" class="card hidden"></aside>
+    <div id="ticker" class="card hidden" role="status" aria-live="polite"></div>
+
+    <section id="panel-controls" class="panel hidden" role="dialog" aria-modal="false" aria-labelledby="controls-title">
+      <header class="panel-head">
+        <h2 id="controls-title">Save and controls</h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </header>
+      <p class="panel-note">Anything you do here goes into the story. Close this to just watch.</p>
+      <div id="controls-body" class="panel-body"></div>
+    </section>
+
+    <section id="battle" class="hidden" role="dialog" aria-modal="true" aria-label="Battle">
+      <div class="battle-wrap"><canvas id="battle-canvas" tabindex="0" aria-label="The battlefield. Click your units, then where to move or whom to attack. With the keyboard: arrow keys move the cursor, Enter selects or acts, E ends the turn."></canvas><div id="battle-side" aria-live="polite"></div></div>
+    </section>
+    <div id="ctxmenu" class="hidden" role="menu" aria-label="Orders"></div>
+    <section id="opening" class="hidden" role="dialog" aria-modal="true" aria-label="Welcome"></section>
+
+    <nav id="rail" aria-label="Play actions">
+      <button type="button" id="railHome" data-goto="command" data-dest="command" hidden>Overview</button>
+      <button type="button" data-goto="missions" data-dest="explore"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explore</span></button>
+      <button type="button" data-goto="settle" data-dest="settle"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 13V3l6 3-6 3"/></svg><span>Settle</span></button>
+      <button type="button" data-goto="build" data-dest="build"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10l5-3v14M9 21V3l6 4v14M15 21v-9l5 3v6M2 21h20"/></svg><span>Build</span></button>
+      <button type="button" data-goto="wars" data-dest="fight"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l12 12M19 3 7 15M4 17l3 3M20 17l-3 3"/></svg><span>Fight</span></button>
+      <button type="button" data-goto="talk" data-dest="talk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Talk</span></button>
+      <button type="button" data-goto="tech" data-dest="research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/></svg><span>Research</span></button>
+      <button type="button" id="railWar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg><span>War Room</span></button>
+      <button type="button" data-goto="observatory" data-dest="standings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7"/></svg><span>Standings</span></button>
+    </nav>
+    <section id="panel-play" class="panel hidden" role="dialog" aria-modal="false" aria-labelledby="play-title">
+      <header class="panel-head">
+        <h2 id="play-title">Play</h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </header>
+      <div id="play-head" class="panel-sub"></div>
+      <div id="play-body" class="panel-body" aria-live="polite"></div>
+    </section>
+
+    <section id="panel-make" class="panel hidden" role="dialog" aria-modal="false" aria-labelledby="make-title">
+      <header class="panel-head">
+        <h2 id="make-title">Make a people or animal</h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </header>
+      <div id="make-body" class="panel-body"></div>
+    </section>
+
+    <section id="panel-leader" class="panel hidden" role="dialog" aria-modal="false" aria-labelledby="leader-title">
+      <header class="panel-head">
+        <h2 id="leader-title">Leader’s desk</h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </header>
+      <div id="leader-body" class="panel-body"></div>
+    </section>
+
+    <section id="panel-inbox" class="panel hidden" role="dialog" aria-modal="false" aria-labelledby="inbox-title">
+      <header class="panel-head">
+        <h2 id="inbox-title">Inbox</h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </header>
+      <div id="inbox-body" class="panel-body"></div>
+    </section>
+
+    <section id="panel-settings" class="panel hidden" role="dialog" aria-modal="false" aria-labelledby="settings-title">
+      <header class="panel-head">
+        <h2 id="settings-title">Settings</h2>
+        <button class="close" data-close aria-label="Close">×</button>
+      </header>
+      <div id="settings-body" class="panel-body"></div>
+    </section>
+
+    <aside id="shipcard" class="hidden card" aria-live="polite"></aside>
+
+    <div id="labels" class="hidden" aria-hidden="true"></div>
+
+    <aside id="eventrail" aria-label="Live events"></aside>
+    <aside id="story" class="hidden" aria-label="What is happening">
+      <header><h2>What’s happening</h2><button id="story-toggle" class="btn" aria-expanded="true" title="Hide or show">▾</button></header>
+      <div id="story-body">
+        <p id="story-now"></p>
+        <div id="story-list"></div>
+        <p class="legend"><span class="sw" style="background:#7fd7ff"></span>Ring: who lives there · <span class="sw" style="background:#ff4838"></span>Red line: a war · ⚔ on a tag: fighting there · pulsing ring: a new people</p>
+      </div>
+    </aside>
+
+    <section id="guide" class="hidden" role="dialog" aria-labelledby="guide-title">
+      <div class="guide-card">
+        <h2 id="guide-title">Welcome</h2>
+        <p>This is a made-up universe that runs by itself. Twenty peoples live on about 100 worlds. They trade, argue, break apart and fight. You can just watch, or step in.</p>
+        <ol>
+          <li><b>Read the news.</b> The box on the left says what is happening and why. Click a line to go there.</li>
+          <li><b>Look at the map.</b> A coloured ring means people live there. A red line means war. Small ships fly along it.</li>
+          <li><b>Move around.</b> Drag to slide the map. Scroll or use the bar to zoom. Hold Shift and drag to turn it. Press C to go back to the middle.</li>
+          <li><b>Go closer.</b> Zoom into a world. Press <b>Walk</b> to stand on it and meet people.</li>
+          <li><b>Let it run.</b> Press <b>Watch</b> and the camera follows the big news.</li>
+          <li><b>The map key.</b> Ring: who lives there. Red line: a war. ⚔ on a tag: fighting there. Pulsing ring: a new people.</li>
+          <li><b>Take part.</b> <b>Play</b> lets you rule one people in live time, using the buttons along the bottom.</li>
+        </ol>
+        <button id="guide-tour" class="btn primary">First steps (a checklist)</button>
+        <button id="guide-go" class="btn">Just let me look</button>
+        <p class="muted">Press <b>?</b> any time to see this again.</p>
+      </div>
+    </section>
+
+    <section id="warroom" class="hidden" aria-label="War room">
+      <div class="war-wrap">
+        <div class="war-top"><button class="btn" id="war-close" aria-label="Close the war room">‹ Close</button><div class="war-title">War room<small>The Ninefold Reach</small></div><span class="war-badge">The Ninefold Reach</span></div>
+        <div class="war-body"><aside id="war-left" class="war-left" aria-label="The war at a glance"><div id="war-head"></div></aside><div class="war-stage"><div id="war-clock" class="war-clock"></div><div id="war-theatres" class="chips war-theatres" aria-label="Battles"></div><canvas id="war-canvas" aria-label="The battlefield. Drag or scroll to move along it."></canvas><div id="war-numbers" class="war-numbers" aria-label="The front in numbers"></div><div id="war-feed" class="war-feed" aria-live="polite"></div><div id="war-tip" class="hidden"></div></div><div id="war-side"><div id="war-flash" class="war-flash hidden" role="status"></div><div id="war-stats"></div><div id="war-ctl"></div></div></div>
+        <div id="war-strip" class="war-strip" aria-label="Commanders and forces"></div>
+      </div>
+    </section>
+
+    <section id="room" class="hidden" aria-label="Inside a building">
+      <div class="room-card">
+        <canvas id="room-canvas" width="640" height="360"></canvas>
+        <div id="room-info"></div>
+      </div>
+    </section>
+
+    <section id="walk" class="hidden" aria-label="First-person walk">
+      <div class="walk-top">
+        <div id="walk-title"></div>
+        <button id="walk-exit" class="btn" title="Back to the map (Esc)">Leave</button>
+      </div>
+      <div id="walk-line" class="card" role="status" aria-live="polite"></div>
+      <div class="walk-bar">
+        <button id="walk-time" class="btn"></button>
+        <button id="walk-eyes" class="btn"></button>
+        <button id="walk-auto" class="btn" aria-pressed="false">Wander on its own</button>
+        <button id="walk-go" class="btn walk-go" aria-label="Hold to walk forward">Hold to walk</button>
+      </div>
+      <div id="walk-prompt" class="hidden"></div>
+      <p class="walk-hint">W A S D or arrows to move · Shift to run · drag to look · Q and E to turn · F to talk or go inside · Esc to leave</p>
+    </section>
+
+    <div id="unsupported" class="card hidden">
+      <strong>WebGL 2 is needed.</strong>
+      <p>This universe needs a browser with WebGL 2 (current Chrome, Edge, Firefox or Safari).</p>
+    </div>
+
+    <div id="file-warning" hidden>
+      <div class="file-warning-card">
+        <div class="file-warning-kicker">NINEFOLD REACH · DEVELOPMENT BUILD</div>
+        <h1>Open the live game server</h1>
+        <p>This source file was opened directly from your Downloads folder, so the game code and visual redesign cannot load.</p>
+        <a href="http://localhost:5173/">Launch Ninefold Reach</a>
+        <small>Keep the development server running while you play. Do not open index.html by double-clicking it.</small>
+      </div>
+    </div>
+    <style>#file-warning[hidden]{display:none}#file-warning{z-index:100;color:#eaf5ff;background:radial-gradient(circle at 50% 0,#172943,#050913 68%);place-items:center;padding:24px;font:15px/1.5 system-ui,sans-serif;display:grid;position:fixed;inset:0}.file-warning-card{background:#091323f5;border:1px solid #365675;border-radius:18px;width:min(520px,100%);padding:30px;box-shadow:0 24px 90px #0009}.file-warning-kicker{color:#6fe3ff;letter-spacing:.16em;font-size:11px;font-weight:800}.file-warning-card h1{color:#f5d87b;margin:8px 0;font-size:26px}.file-warning-card p{color:#a9bdd0}.file-warning-card a{color:#1b1608;background:#f5c451;border:1px solid #f5c451;border-radius:999px;margin:8px 0 14px;padding:11px 16px;font-weight:800;text-decoration:none;display:inline-block}.file-warning-card small{color:#7891aa;display:block}</style>
+    <script>
+      if (location.protocol === 'file:') document.getElementById('file-warning').hidden = false;
+    </script>
+
+  </body>
+</html>
