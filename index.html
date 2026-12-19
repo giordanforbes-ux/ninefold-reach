@@ -3,11 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="description" content="Eight Star: Kardashev space sim. An endless, zoomable sci-fi universe generated from a seed. Local, single-screen play." />
-    <title>Eight Star: Kardashev space sim</title>
-    <script type="module" crossorigin src="./assets/main-CuRf7CRM.js"></script>
+    <meta name="description" content="Eight Star — Kardashev space sim. An endless, zoomable sci-fi universe generated from a seed. Local, single-screen play." />
+    <meta property="og:title" content="Eight Star — Kardashev space sim" />
+    <meta property="og:description" content="Rule one civilization in a living galaxy. Local, single-screen play. No accounts and no server required." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Eight Star — Kardashev space sim" />
+    <meta name="twitter:description" content="Rule one civilization in a living galaxy. Local, single-screen play." />
+    <title>Eight Star — Kardashev space sim</title>
+    <link rel="icon" href="favicon.ico" sizes="16x16" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script type="module" crossorigin src="./assets/main-DddFbQyW.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
-    <link rel="stylesheet" crossorigin href="./assets/main-BcQi8dKZ.css">
+    <link rel="stylesheet" crossorigin href="./assets/main-Byggq8t8.css">
   </head>
   <body>
     <canvas id="view" aria-label="Eight Star, Kardashev space sim. Zoom with the wheel, pinch, or the slider on the right."></canvas>
@@ -165,6 +173,15 @@
       </div>
       <div id="cc-ledger" class="cc-ledger" aria-label="Governors' ledger"></div>
     </section>
+    <div id="beta-layer">
+      <section id="play-clock" class="play-clock hidden" aria-label="Clock"></section>
+      <section id="era-card" class="era-card hidden" role="status" aria-live="polite"></section>
+      <section id="major-event" class="major-event hidden" role="dialog" aria-modal="true" aria-label="Major event"></section>
+      <section id="onboard" class="onboard hidden" role="dialog" aria-modal="true" aria-label="First steps"></section>
+      <section id="legacy-frame" class="legacy-frame hidden" role="dialog" aria-modal="true" aria-label="Legacy"></section>
+      <section id="absence-frame" class="absence-frame hidden" role="dialog" aria-modal="true" aria-label="Return from absence"></section>
+      <canvas id="share-canvas" class="hidden" width="1200" height="675" aria-hidden="true"></canvas>
+    </div>
     <aside id="card" class="card hidden"></aside>
     <div id="ticker" class="card hidden" role="status" aria-live="polite"></div>
 
@@ -240,19 +257,16 @@
     <section id="guide" class="hidden" role="dialog" aria-labelledby="guide-title">
       <div class="guide-card">
         <h2 id="guide-title">Welcome</h2>
-        <p>This is a made-up universe that runs by itself. Twenty peoples live on about 100 worlds. They trade, argue, break apart and fight. You can just watch, or step in.</p>
+        <p>Five peoples live across these star systems. They trade, argue, break apart and fight. You can watch the galaxy, or play as one people.</p>
         <ol>
-          <li><b>Read the news.</b> The box on the left says what is happening and why. Click a line to go there.</li>
-          <li><b>Look at the map.</b> A coloured ring means people live there. A red line means war. Small ships fly along it.</li>
-          <li><b>Move around.</b> Drag to slide the map. Scroll or use the bar to zoom. Hold Shift and drag to turn it. Press C to go back to the middle.</li>
+          <li><b>Watch.</b> The galaxy runs by itself. Zoom in, follow people, and read what happens. You give no orders.</li>
+          <li><b>Play.</b> Rule one people. Live time applies an answer as soon as you hold it. Turn by turn is there when you want seasons.</li>
+          <li><b>Look at the map.</b> A coloured ring means people live there. A red line means war. Drag to slide. Scroll or use the bar to zoom. Hold Shift and drag to turn the view.</li>
           <li><b>Go closer.</b> Zoom into a world. Press <b>Walk</b> to stand on it and meet people.</li>
-          <li><b>Let it play.</b> Press <b>Watch</b> and the camera follows the big news. <b>Skip</b> jumps ahead in time.</li>
-          <li><b>The map key.</b> Ring: who lives there. Red line: a war. ⚔ on a tag: fighting there. Pulsing ring: a new people.</li>
-          <li><b>Take part.</b> <b>Control</b> lets you make people, start wars or peace, and change things. <b>Lead</b> lets you rule one people yourself.</li>
         </ol>
         <button id="guide-tour" class="btn primary">First steps (a checklist)</button>
         <button id="guide-go" class="btn">Just let me look</button>
-        <p class="muted">Press <b>?</b> any time to see this again.</p>
+        <p class="muted">How to play, in the menu, opens this again.</p>
       </div>
     </section>
 
@@ -261,6 +275,9 @@
         <div class="war-top"><div class="war-title">War room</div><button class="btn" id="war-close" aria-label="Close the war room">Close</button></div>
         <div class="war-body"><aside id="war-left" class="war-left" aria-label="The war at a glance"><div id="war-head"></div></aside><div class="war-stage"><div id="war-clock" class="war-clock"></div><div id="war-theatres" class="chips war-theatres" aria-label="Battles"></div><canvas id="war-canvas" aria-label="The battlefield. Drag or scroll to move along it."></canvas><div id="war-feed" class="war-feed" aria-live="polite"></div><div id="war-tip" class="hidden"></div></div><div id="war-side"><div id="war-flash" class="war-flash hidden" role="status"></div><div id="war-stats"></div><div id="war-ctl"></div></div></div>
         <nav id="war-bar" class="war-bar" aria-label="War actions">
+          <button class="war-act primary" data-war-act="scout" title="Read the front before you commit.">Scout Front</button>
+          <button class="war-act primary" data-war-act="tactic" title="Open the tactic choice for your side.">Choose Tactic</button>
+          <button class="war-act primary" data-war-act="move" title="Point the fleet at a world.">Move Fleet</button>
           <button class="war-act" data-war-act="reinforce" title="Adds a quarter more soldiers and ships. Costs nothing but time.">Reinforce front</button>
           <button class="war-act" data-war-act="raid" title="A fast strike on their supply lines.">Raid supply</button>
           <button class="war-act" data-war-act="hold" title="No new claims, and your worlds gain a defender while your wars last.">Hold position</button>
